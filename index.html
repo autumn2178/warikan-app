@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宴会割り勘・立替精算シミュレータ</title>
+  <!-- 必要に応じてここにGA4等の計測タグを追加してください -->
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0f766e;
+      --accent-hover: #0d5e58;
+      --warn: #92400e;
+      --warn-bg: #fef3c7;
+      --warn-border: #fcd34d;
+      --danger: #dc2626;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 660px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 1.18rem;
+      margin: 0 0 8px;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+
+    h2 {
+      font-size: 0.98rem;
+      margin: 0 0 8px;
+    }
+
+    h3 {
+      font-size: 0.92rem;
+      margin: 12px 0 6px;
+    }
+
+    .notice-top {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .js-banner {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .js-banner.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #bbf7d0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      max-width: 100%;
+    }
+
+    .hero-card {
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .note-inline {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 7px 10px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafafa;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .hero-amount-input {
+      min-height: 48px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: #ffffff;
+      border-color: #93c5fd;
+    }
+
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    details.fold-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 8px 11px;
+      margin-top: 8px;
+    }
+
+    details.fold-box > summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #374151;
+      user-select: none;
+    }
+
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .switch-btn {
+      width: auto;
+      min-width: 64px;
+      min-height: 30px;
+      padding: 2px 10px;
+      font-size: 0.76rem;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+      flex-shrink: 0;
+    }
+
+    .switch-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .coin-section {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .main-denom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .main-denom-grid input,
+    .other-denom-grid input {
+      min-height: 34px;
+      font-size: 0.86rem;
+      background: #fff;
+    }
+
+    .other-denom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tilt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .tilt-chip {
+      width: auto;
+      min-height: 32px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      background: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+    }
+
+    .tilt-chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .member-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .quick-sub-btn {
+      width: auto;
+      min-height: 28px;
+      padding: 2px 9px;
+      font-size: 0.75rem;
+      border-radius: 7px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .bulk-footer-fold {
+      margin-top: 10px;
+      padding: 6px 10px;
+      background: #fafafa;
+      border: 1px dashed #d1d5db;
+      border-radius: 9px;
+    }
+
+    .bulk-footer-fold > summary {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    button:active {
+      opacity: 0.85;
+    }
+
+    .btn-add {
+      background: var(--primary);
+      color: #fff;
+      min-height: 44px;
+    }
+
+    .btn-add:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-calc {
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.02rem;
+      min-height: 48px;
+      margin-top: 8px;
+    }
+
+    .btn-calc:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-copy {
+      background: #16a34a;
+      color: #fff;
+      margin-top: 10px;
+    }
+
+    .btn-mini {
+      width: auto;
+      min-height: 26px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      border-radius: 6px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .btn-del {
+      width: auto;
+      min-height: 28px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      border-radius: 7px;
+      background: #fee2e2;
+      color: var(--danger);
+      flex-shrink: 0;
+    }
+
+    .member-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .member-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .member-item {
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .member-item:last-child {
+      border-bottom: none;
+    }
+
+    .member-row-main {
+      display: grid;
+      grid-template-columns: 1.35fr 0.8fr auto;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .member-row-main input,
+    .member-row-main select {
+      min-height: 30px;
+      padding: 2px 7px;
+      font-size: 0.82rem;
+    }
+
+    .member-row-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .tilt-btns {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: center;
+      padding: 8px 0;
+      margin: 0;
+    }
+
+    .status-msg {
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 1.1em;
+    }
+
+    .error-msg {
+      font-size: 0.82rem;
+      color: var(--danger);
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 1.1em;
+    }
+
+    .alias-alert {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 0.84rem;
+    }
+
+    .summary-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .pattern-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pattern-tab {
+      width: auto;
+      min-height: 35px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+
+    .pattern-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .rec-tag {
+      display: inline-block;
+      background: #fef08a;
+      color: #854d0e;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .pattern-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+    }
+
+    .detail-list, .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .detail-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 6px;
+      background: #fcfcfd;
+      font-size: 0.85rem;
+    }
+
+    .detail-title {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .detail-breakdown {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .badge-payer { background: #e0e7ff; color: #3730a3; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-change { background: #dbeafe; color: #1e40af; }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+
+    .step-item {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 8px 11px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .step-item.refund {
+      background: #eff6ff;
+      border-left-color: var(--primary);
+    }
+
+    .step-item.warn {
+      background: #fffbeb;
+      border-left-color: #d97706;
+    }
+
+    .step-sub {
+      font-weight: 400;
+      font-size: 0.78rem;
+      color: #374151;
+      margin-top: 2px;
+    }
+
+    .copy-status {
+      font-size: 0.82rem;
+      color: var(--ok);
+      text-align: center;
+      margin-top: 6px;
+      min-height: 1.1em;
+      font-weight: 600;
+    }
+
+    .terms-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .terms-title {
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+    }
+
+    .terms-list {
+      margin: 6px 0 0 16px;
+      padding: 0;
+    }
+
+    .terms-list li {
+      margin-bottom: 4px;
+    }
+
+    .footer-feedback {
+      margin-top: 10px;
+      text-align: center;
+      padding: 8px 10px;
+    }
+
+    .feedback-link {
+      display: inline-block;
+      color: var(--primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .feedback-link:hover {
+      background: #eff6ff;
+    }
+
+    @media (max-width: 480px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .member-row-main {
+        grid-template-columns: 1.25fr 0.85fr auto;
+      }
+      .main-denom-grid, .other-denom-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>宴会割り勘・立替精算シミュレータ</h1>
+
+    <div class="notice-top">
+      ※本シミュレータは精算案を試算する補助ツールです。実際の金額・お釣り・送金内容の最終確認は利用者ご自身で行ってください。
+    </div>
+
+    <div id="jsBanner" class="js-banner">
+      初期化中... 画面が変わらない場合は拡張子（.html）やブラウザをご確認ください。
+    </div>
+
+    <!-- Step 1：合計金額（主役）＋ 折りたたみ詳細設定 -->
+    <div class="card hero-card">
+      <label for="totalBillInput" style="font-size: 0.88rem; font-weight: 700; color: var(--text);">1. 合計金額（円）</label>
+      <input type="number" id="totalBillInput" class="hero-amount-input" min="0" step="1" placeholder="例：18530" />
+
+      <details class="fold-box">
+        <summary>精算ルール・モード設定（開く）</summary>
+        <div class="grid-2" style="margin-top: 8px;">
+          <div>
+            <label for="roundUnitSelect">丸め単位・方向</label>
+            <select id="roundUnitSelect">
+              <option value="1:floor">1円単位（切り捨て）</option>
+              <option value="1:ceil">1円単位（切り上げ）</option>
+              <option value="100:floor">100円単位（切り捨て）</option>
+              <option value="100:ceil" selected>100円単位（切り上げ）</option>
+              <option value="500:floor">500円単位（切り捨て）</option>
+              <option value="500:ceil">500円単位（切り上げ）</option>
+              <option value="1000:floor">1,000円単位（切り捨て）</option>
+              <option value="1000:ceil">1,000円単位（切り上げ）</option>
+            </select>
+          </div>
+          <div>
+            <label for="remainderRuleSelect">余り・不足の処理</label>
+            <select id="remainderRuleSelect">
+              <option value="payer" selected>余りは幹事（払う人）</option>
+              <option value="first">余りは1人目（幹事）</option>
+              <option value="pool">余りは別で調整</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mode-bar">
+          <span>小銭スッキリモード</span>
+          <button type="button" id="coinModeBtn" class="switch-btn" onclick="toggleCoinMode()">OFF</button>
+        </div>
+      </details>
+    </div>
+
+    <!-- Step 2：メンバー追加（主役） -->
+    <div class="card hero-card">
+      <div class="member-top-bar">
+        <h2 style="margin: 0;">2. メンバー追加</h2>
+        <button type="button" class="quick-sub-btn" onclick="quickAddMember()">+1人 即追加</button>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="nameInput">名前</label>
+          <input type="text" id="nameInput" placeholder="例：佐藤" />
+        </div>
+        <div>
+          <label for="payMethodSelect">支払い手段</label>
+          <select id="payMethodSelect" onchange="handlePayMethodChange()">
+            <option value="現金" selected>現金</option>
+            <option value="QR">QR</option>
+            <option value="クレカ">クレカ</option>
+          </select>
+        </div>
+        <div id="cashFieldWrap">
+          <label for="cashInput">ざっくり手持ち現金（円）</label>
+          <input type="number" id="cashInput" min="0" step="1" placeholder="任意（例：5000）" />
+        </div>
+      </div>
+
+      <label>傾斜</label>
+      <div class="note-inline">全体から傾斜分を引いた残りを人数割りし、各自の傾斜を足し引きします（合計金額は変わりません）</div>
+      <div class="tilt-chips" id="tiltChips">
+        <button type="button" class="tilt-chip" data-tilt="-1000" onclick="selectTilt(-1000)">-1,000</button>
+        <button type="button" class="tilt-chip" data-tilt="-500" onclick="selectTilt(-500)">-500</button>
+        <button type="button" class="tilt-chip selected" data-tilt="0" onclick="selectTilt(0)">±0</button>
+        <button type="button" class="tilt-chip" data-tilt="500" onclick="selectTilt(500)">+500</button>
+        <button type="button" class="tilt-chip" data-tilt="1000" onclick="selectTilt(1000)">+1,000</button>
+        <input type="number" id="customTiltInput" step="100" value="0" placeholder="任意" oninput="syncTiltFromInput()" style="width: 96px; min-height: 32px; padding: 3px 7px; font-size: 0.82rem;" />
+      </div>
+
+      <!-- 小銭スッキリモードON時のみ表示：主要3金種を優先表示、残りは折りたたみ -->
+      <div id="coinSection" class="coin-section">
+        <div style="font-size: 0.78rem; font-weight: 700; color: var(--accent);">主要金種の枚数（任意）</div>
+        <div class="main-denom-grid">
+          <div><label for="c500">500円玉</label><input type="number" id="c500" min="0" step="1" placeholder="0" /></div>
+          <div><label for="c100">100円玉</label><input type="number" id="c100" min="0" step="1" placeholder="0" /></div>
+          <div><label for="b1000">1,000円札</label><input type="number" id="b1000" min="0" step="1" placeholder="0" /></div>
+        </div>
+        <details class="fold-box" style="margin-top: 6px; padding: 6px 8px;">
+          <summary style="font-size: 0.76rem;">その他の金種（50円・10円・5円・1円・5千円・1万円）</summary>
+          <div class="other-denom-grid">
+            <div><label for="c50">50円玉</label><input type="number" id="c50" min="0" step="1" placeholder="0" /></div>
+            <div><label for="c10">10円玉</label><input type="number" id="c10" min="0" step="1" placeholder="0" /></div>
+            <div><label for="b5000">5,000円札</label><input type="number" id="b5000" min="0" step="1" placeholder="0" /></div>
+            <div><label for="c5">5円玉</label><input type="number" id="c5" min="0" step="1" placeholder="0" /></div>
+            <div><label for="c1">1円玉</label><input type="number" id="c1" min="0" step="1" placeholder="0" /></div>
+            <div><label for="b10000">10,000円札</label><input type="number" id="b10000" min="0" step="1" placeholder="0" /></div>
+          </div>
+        </details>
+      </div>
+
+      <button type="button" id="addMemberBtn" class="btn-add" onclick="addMemberAction()">メンバーを追加</button>
+      <div id="formError" class="error-msg"></div>
+      <div id="formStatus" class="status-msg"></div>
+
+      <details class="bulk-footer-fold">
+        <summary>一括テキスト追加</summary>
+        <textarea id="bulkInput" style="margin-top: 6px;" placeholder="例：佐藤 5000 現金&#10;鈴木 QR&#10;高橋 クレカ"></textarea>
+        <button type="button" class="btn-mini" style="margin-top: 6px; min-height: 30px;" onclick="bulkAddMembers()">一括追加</button>
+      </details>
+    </div>
+
+    <!-- Step 3：登録メンバー一覧＆精算を計算する（主役） -->
+    <div class="card hero-card">
+      <div class="member-header">
+        <h2 style="margin: 0;">3. 登録メンバー（<span id="memberCountLabel">0</span>人）</h2>
+        <button type="button" class="btn-mini" onclick="clearAllAction()">全消去</button>
+      </div>
+      <ul id="memberList" class="member-list"></ul>
+      <p id="emptyMsg" class="empty-msg">メンバーを追加してください</p>
+      <button type="button" id="calcBtn" class="btn-calc" onclick="calculateAction()">精算を計算する</button>
+    </div>
+
+    <!-- 結果カード -->
+    <div id="resultCard" class="card" style="display: none;">
+      <h2>精算シミュレーション結果</h2>
+
+      <div id="aliasAlert" class="alias-alert"></div>
+
+      <div class="summary-box">
+        <div class="summary-row">
+          <span>合計 / 人数</span>
+          <strong id="resTotalAndCount">-</strong>
+        </div>
+        <div class="summary-row">
+          <span>丸め単位</span>
+          <strong id="resRoundRule">-</strong>
+        </div>
+        <div class="summary-row">
+          <span>余り・不足の処理</span>
+          <strong id="resRemainderHandling">-</strong>
+        </div>
+      </div>
+
+      <div id="patternTabs" class="pattern-tabs"></div>
+      <div id="patternBanner" class="pattern-banner"></div>
+
+      <h3>メンバー別の負担と状況</h3>
+      <ul id="detailList" class="detail-list"></ul>
+
+      <h3>支払・送金・返金の手順</h3>
+      <ul id="stepList" class="step-list"></ul>
+
+      <button type="button" class="btn-copy" onclick="copyLineAction()">共有メモをコピー</button>
+      <div id="copyStatus" class="copy-status"></div>
+    </div>
+
+    <!-- 利用規約・免責事項 -->
+    <div class="terms-card">
+      <div class="terms-title">利用規約・免責事項</div>
+      <div>
+        本シミュレータをご利用の際は、以下の事項にご同意のうえご利用ください。
+      </div>
+      <details class="fold-box" style="margin-top: 6px; padding: 6px 10px; background: #ffffff;">
+        <summary style="font-size: 0.76rem;">免責・ご利用上の注意点を確認する</summary>
+        <ul class="terms-list">
+          <li><strong>最終確認の責任：</strong>表示される負担額・端数調整・お釣り・送金手順は入力条件に基づく試算参考値です。実際の会計金額および金銭授受の最終確認は必ず利用者ご自身で行ってください。</li>
+          <li><strong>損害等の免責：</strong>計算結果の誤認、端数処理の相違、通信・ブラウザ環境や入力ミス等に起因して生じた不利益・トラブル・損害について、提供者は一切の責任を負いません。</li>
+          <li><strong>入力データの扱い：</strong>入力された金額やメンバー名等のデータはブラウザ上で処理され、外部サーバーへ送信・保存する設計にはしておりません。</li>
+          <li><strong>仕様変更・停止：</strong>本ツールは予告なく内容の変更、公開停止または終了を行う場合があります。</li>
+        </ul>
+      </details>
+    </div>
+
+    <!-- 画面下部のGoogleフォーム導線 -->
+    <div class="footer-feedback">
+      <a id="feedbackFormLink" class="feedback-link" href="https://docs.google.com/forms/" target="_blank" rel="noopener noreferrer">
+        感想・改善要望を送る（Google フォーム）
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // 公開時にご自身のGoogleフォームURLへ書き換えてください
+    var FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScaPe0vO_Au7njKvw3ud58Ad_7PTbgtXIIKlTo1amV5PP3BwQ/viewform?usp=publish-editor";
+
+    // アクセス解析の計測フック枠組み
+    // 使い方例：GA4（gtag）を導入している場合、gtag('event', eventName, params) が呼ばれます
+    function trackEvent(eventName, params) {
+      var safeParams = params || {};
+      try {
+        if (typeof window.gtag === "function") {
+          window.gtag("event", eventName, safeParams);
+        }
+        // 必要に応じて別の軽量解析ツールへの送信処理をここに追加できます
+      } catch (e) {
+        // 計測処理の失敗で本体の精算動作を止めない
+      }
+    }
+
+    window.onerror = function (msg, url, line) {
+      var banner = document.getElementById("jsBanner");
+      if (banner) {
+        banner.className = "js-banner";
+        banner.textContent = "エラー: " + msg + "（行:" + line + "）";
+      }
+      return false;
+    };
+
+    var DENOMS = [10000, 5000, 1000, 500, 100, 50, 10, 5, 1];
+    var DENOM_LABELS = {
+      10000: "1万円札",
+      5000: "5千円札",
+      1000: "千円札",
+      500: "500円玉",
+      100: "100円玉",
+      50: "50円玉",
+      10: "10円玉",
+      5: "5円玉",
+      1: "1円玉"
+    };
+    var ALIAS_REGEX = /^(メンバー|参加者)\d+$/;
+
+    var members = [];
+    var coinMode = false;
+    var currentTilt = 0;
+    var computedPatterns = [];
+    var activePatternIdx = 0;
+    var latestShareText = "";
+    var lastShareInfo = null;
+    var lastRule = "payer";
+
+    (function init() {
+      var banner = document.getElementById("jsBanner");
+      if (banner) {
+        banner.className = "js-banner ok";
+        banner.textContent = "準備完了：合計金額とメンバーを入力して精算できます。";
+      }
+      var formLink = document.getElementById("feedbackFormLink");
+      if (formLink && FEEDBACK_FORM_URL) {
+        formLink.href = FEEDBACK_FORM_URL;
+      }
+      handlePayMethodChange();
+      renderMembers();
+    })();
+
+    function createEmptyWallet() {
+      return { 10000: 0, 5000: 0, 1000: 0, 500: 0, 100: 0, 50: 0, 10: 0, 5: 0, 1: 0 };
+    }
+
+    function normalizeWallet(w) {
+      var clean = createEmptyWallet();
+      if (!w) return clean;
+      for (var i = 0; i < DENOMS.length; i++) {
+        var d = DENOMS[i];
+        var v = Number(w[d]);
+        clean[d] = !isNaN(v) && v > 0 ? Math.floor(v) : 0;
+      }
+      return clean;
+    }
+
+    function sumWallet(w) {
+      var nw = normalizeWallet(w);
+      var total = 0;
+      for (var i = 0; i < DENOMS.length; i++) {
+        total += DENOMS[i] * nw[DENOMS[i]];
+      }
+      return total;
+    }
+
+    function formatYen(n) {
+      return Math.round(Number(n) || 0).toLocaleString("ja-JP") + "円";
+    }
+
+    function formatSignedYen(n) {
+      var num = Math.round(Number(n) || 0);
+      if (num > 0) return "+" + num.toLocaleString("ja-JP") + "円";
+      if (num < 0) return num.toLocaleString("ja-JP") + "円";
+      return "±0円";
+    }
+
+    function formatWalletShort(w) {
+      var nw = normalizeWallet(w);
+      var parts = [];
+      for (var i = 0; i < DENOMS.length; i++) {
+        var d = DENOMS[i];
+        if (nw[d] > 0) parts.push(DENOM_LABELS[d] + "×" + nw[d]);
+      }
+      return parts.length > 0 ? parts.join(" / ") : "";
+    }
+
+    function findAliasMembers() {
+      var found = [];
+      for (var i = 0; i < members.length; i++) {
+        if (ALIAS_REGEX.test(String(members[i].name || "").trim())) {
+          found.push(members[i].name);
+        }
+      }
+      return found;
+    }
+
+    function handlePayMethodChange() {
+      var method = document.getElementById("payMethodSelect").value;
+      var cashWrap = document.getElementById("cashFieldWrap");
+      var cashInput = document.getElementById("cashInput");
+      if (method === "現金") {
+        cashWrap.style.display = "block";
+        cashInput.disabled = false;
+      } else {
+        cashWrap.style.display = "none";
+        cashInput.value = "";
+        cashInput.disabled = true;
+      }
+    }
+
+    function toggleCoinMode() {
+      coinMode = !coinMode;
+      var btn = document.getElementById("coinModeBtn");
+      var sec = document.getElementById("coinSection");
+      if (coinMode) {
+        btn.textContent = "ON";
+        btn.classList.add("active");
+        sec.style.display = "block";
+      } else {
+        btn.textContent = "OFF";
+        btn.classList.remove("active");
+        sec.style.display = "none";
+      }
+      renderMembers();
+    }
+
+    function selectTilt(val) {
+      currentTilt = Number(val) || 0;
+      document.getElementById("customTiltInput").value = currentTilt;
+      updateTiltChips();
+    }
+
+    function syncTiltFromInput() {
+      var raw = Number(document.getElementById("customTiltInput").value);
+      currentTilt = isNaN(raw) ? 0 : Math.round(raw);
+      updateTiltChips();
+    }
+
+    function updateTiltChips() {
+      var chips = document.querySelectorAll("#tiltChips .tilt-chip");
+      for (var i = 0; i < chips.length; i++) {
+        var t = Number(chips[i].getAttribute("data-tilt"));
+        if (t === currentTilt) {
+          chips[i].classList.add("selected");
+        } else {
+          chips[i].classList.remove("selected");
+        }
+      }
+    }
+
+    function readDenomInputs() {
+      var w = createEmptyWallet();
+      var hasAny = false;
+      for (var i = 0; i < DENOMS.length; i++) {
+        var d = DENOMS[i];
+        var el = document.getElementById(d >= 1000 ? "b" + d : "c" + d);
+        var raw = el ? String(el.value || "").trim() : "";
+        if (raw !== "") {
+          var n = Math.floor(Number(raw));
+          if (!isNaN(n) && n > 0) {
+            w[d] = n;
+            hasAny = true;
+          }
+        }
+      }
+      return { wallet: w, hasAny: hasAny };
+    }
+
+    function resolveCashAndWallet(payMethod, cashRaw, denomInfo) {
+      if (payMethod !== "現金") {
+        return { cash: null, wallet: createEmptyWallet() };
+      }
+      if (coinMode && denomInfo.hasAny) {
+        return { cash: sumWallet(denomInfo.wallet), wallet: normalizeWallet(denomInfo.wallet) };
+      }
+      var cashStr = String(cashRaw || "").trim();
+      if (cashStr !== "" && !isNaN(Number(cashStr))) {
+        var rough = Math.max(0, Math.floor(Number(cashStr)));
+        var autoW = createEmptyWallet();
+        var rem = rough;
+        for (var i = 0; i < DENOMS.length; i++) {
+          var d = DENOMS[i];
+          var cnt = Math.floor(rem / d);
+          autoW[d] = cnt;
+          rem -= cnt * d;
+        }
+        return { cash: rough, wallet: autoW };
+      }
+      return { cash: null, wallet: createEmptyWallet() };
+    }
+
+    function addMemberToList(name, payMethod, tilt, cashRaw, denomInfo) {
+      var res = resolveCashAndWallet(payMethod, cashRaw, denomInfo);
+      members.push({
+        name: name,
+        payMethod: payMethod,
+        tilt: Number(tilt) || 0,
+        cash: res.cash,
+        wallet: res.wallet
+      });
+    }
+
+    function addMemberAction() {
+      var errEl = document.getElementById("formError");
+      var stEl = document.getElementById("formStatus");
+      errEl.textContent = "";
+      stEl.textContent = "";
+
+      var nameInput = document.getElementById("nameInput");
+      var payMethodSelect = document.getElementById("payMethodSelect");
+      var cashInput = document.getElementById("cashInput");
+
+      var name = String(nameInput.value || "").trim() || ("メンバー" + (members.length + 1));
+      var payMethod = payMethodSelect.value;
+      var denomInfo = readDenomInputs();
+
+      addMemberToList(name, payMethod, currentTilt, cashInput.value, denomInfo);
+
+      nameInput.value = "";
+      cashInput.value = "";
+      document.getElementById("customTiltInput").value = "0";
+      currentTilt = 0;
+      updateTiltChips();
+      for (var i = 0; i < DENOMS.length; i++) {
+        var d = DENOMS[i];
+        var el = document.getElementById(d >= 1000 ? "b" + d : "c" + d);
+        if (el) el.value = "";
+      }
+
+      document.getElementById("resultCard").style.display = "none";
+      renderMembers();
+      stEl.textContent = "「" + name + "」を追加しました（" + members.length + "人）";
+    }
+
+    function quickAddMember() {
+      var errEl = document.getElementById("formError");
+      var stEl = document.getElementById("formStatus");
+      errEl.textContent = "";
+      var nextName = "メンバー" + (members.length + 1);
+      addMemberToList(nextName, "現金", 0, "", { wallet: createEmptyWallet(), hasAny: false });
+      document.getElementById("resultCard").style.display = "none";
+      renderMembers();
+      stEl.textContent = "「" + nextName + "」を追加しました（" + members.length + "人）";
+    }
+
+    function bulkAddMembers() {
+      var errEl = document.getElementById("formError");
+      var stEl = document.getElementById("formStatus");
+      errEl.textContent = "";
+      stEl.textContent = "";
+
+      var raw = String(document.getElementById("bulkInput").value || "").trim();
+      if (!raw) {
+        errEl.textContent = "一括追加するテキストを入力してください。";
+        return;
+      }
+
+      var tokens = raw.split(/[\n、,]+/);
+      var added = 0;
+
+      for (var i = 0; i < tokens.length; i++) {
+        var line = tokens[i].trim();
+        if (!line) continue;
+        var parts = line.split(/\s+/);
+        var name = parts[0] || ("メンバー" + (members.length + 1));
+        var method = "現金";
+        var cashVal = "";
+
+        for (var p = 1; p < parts.length; p++) {
+          var tok = parts[p];
+          var upper = tok.toUpperCase();
+          if (upper === "QR" || tok.indexOf("PayPay") >= 0 || tok.indexOf("ＱＲ") >= 0) {
+            method = "QR";
+          } else if (tok.indexOf("クレカ") >= 0 || tok.indexOf("カード") >= 0 || upper === "CARD") {
+            method = "クレカ";
+          } else if (tok.indexOf("現金") >= 0) {
+            method = "現金";
+          } else {
+            var numStr = tok.replace(/[^0-9-]/g, "");
+            if (numStr !== "" && !isNaN(Number(numStr))) {
+              cashVal = String(Math.max(0, Math.floor(Number(numStr))));
+            }
+          }
+        }
+
+        addMemberToList(name, method, 0, cashVal, { wallet: createEmptyWallet(), hasAny: false });
+        added++;
+      }
+
+      if (added > 0) {
+        document.getElementById("bulkInput").value = "";
+        document.getElementById("resultCard").style.display = "none";
+        renderMembers();
+        stEl.textContent = added + "人を追加しました（" + members.length + "人）";
+      } else {
+        errEl.textContent = "追加できるメンバーが見つかりませんでした。";
+      }
+    }
+
+    function clearAllAction() {
+      members = [];
+      computedPatterns = [];
+      document.getElementById("resultCard").style.display = "none";
+      document.getElementById("formError").textContent = "";
+      document.getElementById("formStatus").textContent = "クリアしました。";
+      renderMembers();
+    }
+
+    function updateMemberName(idx, val) {
+      if (!members[idx]) return;
+      members[idx].name = String(val || "").trim() || ("メンバー" + (idx + 1));
+      document.getElementById("resultCard").style.display = "none";
+    }
+
+    function updateMemberMethod(idx, val) {
+      if (!members[idx]) return;
+      members[idx].payMethod = val;
+      if (val !== "現金") {
+        members[idx].cash = null;
+        members[idx].wallet = createEmptyWallet();
+      }
+      document.getElementById("resultCard").style.display = "none";
+      renderMembers();
+    }
+
+    function adjustMemberTilt(idx, deltaOrZero, isAbsoluteZero) {
+      if (!members[idx]) return;
+      if (isAbsoluteZero) {
+        members[idx].tilt = 0;
+      } else {
+        members[idx].tilt = (Number(members[idx].tilt) || 0) + deltaOrZero;
+      }
+      document.getElementById("resultCard").style.display = "none";
+      renderMembers();
+    }
+
+    function renderMembers() {
+      var listEl = document.getElementById("memberList");
+      var emptyEl = document.getElementById("emptyMsg");
+      var countEl = document.getElementById("memberCountLabel");
+      countEl.textContent = String(members.length);
+      listEl.innerHTML = "";
+
+      if (members.length === 0) {
+        emptyEl.style.display = "block";
+        return;
+      }
+      emptyEl.style.display = "none";
+
+      for (var i = 0; i < members.length; i++) {
+        (function (idx) {
+          var m = members[idx];
+          var li = document.createElement("li");
+          li.className = "member-item";
+
+          var mainRow = document.createElement("div");
+          mainRow.className = "member-row-main";
+
+          var nameInp = document.createElement("input");
+          nameInp.type = "text";
+          nameInp.value = m.name;
+          nameInp.setAttribute("aria-label", "メンバー名");
+          nameInp.onchange = function () {
+            updateMemberName(idx, nameInp.value);
+          };
+
+          var methodSel = document.createElement("select");
+          methodSel.setAttribute("aria-label", "支払い手段");
+          var methods = ["現金", "QR", "クレカ"];
+          for (var mi = 0; mi < methods.length; mi++) {
+            var opt = document.createElement("option");
+            opt.value = methods[mi];
+            opt.textContent = methods[mi];
+            if (m.payMethod === methods[mi]) opt.selected = true;
+            methodSel.appendChild(opt);
+          }
+          methodSel.onchange = function () {
+            updateMemberMethod(idx, methodSel.value);
+          };
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-del";
+          delBtn.textContent = "削除";
+          delBtn.onclick = function () {
+            members.splice(idx, 1);
+            document.getElementById("resultCard").style.display = "none";
+            renderMembers();
+          };
+
+          mainRow.appendChild(nameInp);
+          mainRow.appendChild(methodSel);
+          mainRow.appendChild(delBtn);
+
+          var subRow = document.createElement("div");
+          subRow.className = "member-row-sub";
+
+          var infoSpan = document.createElement("span");
+          var cashPart = m.payMethod === "現金" && m.cash !== null ? " / 手持ち" + formatYen(m.cash) : "";
+          var coinPart = coinMode && m.payMethod === "現金" && formatWalletShort(m.wallet) ? " [" + formatWalletShort(m.wallet) + "]" : "";
+          infoSpan.textContent = "傾斜: " + formatSignedYen(m.tilt) + cashPart + coinPart;
+
+          var tiltBar = document.createElement("div");
+          tiltBar.className = "tilt-btns";
+
+          var minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "btn-mini";
+          minusBtn.textContent = "-500";
+          minusBtn.onclick = function () { adjustMemberTilt(idx, -500, false); };
+
+          var zeroBtn = document.createElement("button");
+          zeroBtn.type = "button";
+          zeroBtn.className = "btn-mini";
+          zeroBtn.textContent = "0";
+          zeroBtn.onclick = function () { adjustMemberTilt(idx, 0, true); };
+
+          var plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "btn-mini";
+          plusBtn.textContent = "+500";
+          plusBtn.onclick = function () { adjustMemberTilt(idx, 500, false); };
+
+          tiltBar.appendChild(minusBtn);
+          tiltBar.appendChild(zeroBtn);
+          tiltBar.appendChild(plusBtn);
+
+          subRow.appendChild(infoSpan);
+          subRow.appendChild(tiltBar);
+
+          li.appendChild(mainRow);
+          li.appendChild(subRow);
+          listEl.appendChild(li);
+        })(i);
+      }
+    }
+
+    function roundByRule(val, unit, dir) {
+      var u = Math.max(1, Number(unit) || 1);
+      var num = Number(val) || 0;
+      if (dir === "ceil") {
+        return Math.ceil(num / u) * u;
+      }
+      return Math.floor(num / u) * u;
+    }
+
+    function extractCoinCombo(wallet, targetAmount) {
+      var w = normalizeWallet(wallet);
+      var target = Math.max(0, Math.floor(Number(targetAmount) || 0));
+      var taken = createEmptyWallet();
+      var sum = 0;
+      for (var i = 0; i < DENOMS.length; i++) {
+        var d = DENOMS[i];
+        var avail = w[d];
+        if (avail > 0 && d <= target - sum) {
+          var use = Math.min(avail, Math.floor((target - sum) / d));
+          if (use > 0) {
+            taken[d] = use;
+            sum += use * d;
+          }
+        }
+      }
+      return { taken: taken, sum: sum };
+    }
+
+    function subtractWallet(base, used) {
+      var b = normalizeWallet(base);
+      var u = normalizeWallet(used);
+      var rem = createEmptyWallet();
+      for (var i = 0; i < DENOMS.length; i++) {
+        var d = DENOMS[i];
+        rem[d] = Math.max(0, b[d] - u[d]);
+      }
+      return rem;
+    }
+
+    function buildShares(totalBill, unit, dir) {
+      var count = members.length;
+      var totalTilt = members.reduce(function (acc, m) {
+        return acc + (Number(m.tilt) || 0);
+      }, 0);
+
+      var baseShare = (totalBill - totalTilt) / count;
+      var rawShares = [];
+      var roundedShares = [];
+      var roundedSum = 0;
+
+      for (var j = 0; j < count; j++) {
+        var target = baseShare + (Number(members[j].tilt) || 0);
+        var rShare = Math.max(0, roundByRule(target, unit, dir));
+        rawShares.push(target);
+        roundedShares.push(rShare);
+        roundedSum += rShare;
+      }
+
+      var diff = roundedSum - totalBill;
+      return {
+        baseShare: baseShare,
+        rawShares: rawShares,
+        roundedShares: roundedShares,
+        roundedSum: roundedSum,
+        diff: diff
+      };
+    }
+
+    function describeDiffHandling(diff, rule, payerName) {
+      var firstName = members[0] ? members[0].name : "1人目";
+      if (diff === 0) {
+        return "端数差額なし（0円）";
+      }
+      var absDiff = Math.abs(diff);
+      var kindLabel = diff > 0 ? "余り +" + formatYen(absDiff) : "不足 -" + formatYen(absDiff);
+
+      if (rule === "payer") {
+        return kindLabel + "（余りは幹事「" + payerName + "」）";
+      }
+      if (rule === "first") {
+        return kindLabel + "（余りは1人目「" + firstName + "」）";
+      }
+      return kindLabel + "（余りは別で調整）";
+    }
+
+    function simulatePayerPattern(payerIdx, totalBill, shareInfo, rule) {
+      var count = members.length;
+      var payer = members[payerIdx];
+      var shares = shareInfo.roundedShares.slice();
+      var diff = shareInfo.diff;
+
+      var absorberIdx = -1;
+      var absorbedDelta = 0;
+
+      if (rule === "payer") {
+        absorberIdx = payerIdx;
+        absorbedDelta = -diff;
+        shares[absorberIdx] = Math.max(0, shares[absorberIdx] + absorbedDelta);
+      } else if (rule === "first") {
+        absorberIdx = 0;
+        absorbedDelta = -diff;
+        shares[absorberIdx] = Math.max(0, shares[absorberIdx] + absorbedDelta);
+      }
+
+      var payerShare = shares[payerIdx];
+      var payerCollectTarget = Math.max(0, totalBill - payerShare);
+      var payerCoins = normalizeWallet(payer.wallet);
+
+      var steps = [];
+      var memberRows = [];
+      var warnings = 0;
+
+      var payerBadge = payer.payMethod === "現金" ? "現金で立替" : (payer.payMethod + "で立替");
+      var payerAbs = absorberIdx === payerIdx ? absorbedDelta : 0;
+
+      memberRows.push({
+        name: payer.name,
+        share: payerShare,
+        baseShare: shareInfo.baseShare,
+        tilt: Number(payer.tilt) || 0,
+        remAdj: payerAbs,
+        badgeText: payerBadge,
+        badgeClass: "badge-payer",
+        desc: "合計 " + formatYen(totalBill) + " を立替（自分負担 " + formatYen(payerShare) + "／回収予定 " + formatYen(payerCollectTarget) + "）"
+      });
+
+      for (var i = 0; i < count; i++) {
+        if (i === payerIdx) continue;
+        var m = members[i];
+        var mShare = shares[i];
+        var mAbs = absorberIdx === i ? absorbedDelta : 0;
+        var payChannelText = m.payMethod === "現金" ? "現金で渡す" : (m.payMethod + "で送金");
+
+        if (m.payMethod !== "現金") {
+          steps.push({
+            kind: "collect",
+            text: m.name + " → " + payer.name + " に " + formatYen(mShare) + "（" + m.payMethod + "で送金）",
+            sub: "各自負担 " + formatYen(mShare)
+          });
+          memberRows.push({
+            name: m.name,
+            share: mShare,
+            baseShare: shareInfo.baseShare,
+            tilt: Number(m.tilt) || 0,
+            remAdj: mAbs,
+            badgeText: m.payMethod + " " + formatYen(mShare),
+            badgeClass: "badge-ok",
+            desc: payer.name + " に " + formatYen(mShare) + " を" + m.payMethod + "で送金"
+          });
+          continue;
+        }
+
+        if (m.cash === null) {
+          steps.push({
+            kind: "collect",
+            text: m.name + " → " + payer.name + " に " + formatYen(mShare) + "（" + payChannelText + "）",
+            sub: "各自負担 " + formatYen(mShare)
+          });
+          memberRows.push({
+            name: m.name,
+            share: mShare,
+            baseShare: shareInfo.baseShare,
+            tilt: Number(m.tilt) || 0,
+            remAdj: mAbs,
+            badgeText: "現金 " + formatYen(mShare),
+            badgeClass: "badge-ok",
+            desc: payer.name + " に " + formatYen(mShare) + " を現金で渡す"
+          });
+          continue;
+        }
+
+        if (m.cash < mShare) {
+          var shortage = mShare - m.cash;
+          warnings++;
+          steps.push({
+            kind: "collect",
+            text: m.name + " → " + payer.name + " に手持ち " + formatYen(m.cash) + "（現金で渡す）",
+            sub: "各自負担 " + formatYen(mShare) + " のうち現金分"
+          });
+          steps.push({
+            kind: "warn",
+            text: m.name + " → " + payer.name + " に不足 " + formatYen(shortage) + "（QR/送金・後精算）",
+            sub: "手持ち現金不足分"
+          });
+          memberRows.push({
+            name: m.name,
+            share: mShare,
+            baseShare: shareInfo.baseShare,
+            tilt: Number(m.tilt) || 0,
+            remAdj: mAbs,
+            badgeText: "不足 " + formatYen(shortage),
+            badgeClass: "badge-warn",
+            desc: "現金 " + formatYen(m.cash) + " ＋ 不足 " + formatYen(shortage) + " をQR/送金・後精算"
+          });
+          continue;
+        }
+
+        if (coinMode && payer.payMethod === "現金" && m.cash > mShare) {
+          var changeAmt = m.cash - mShare;
+          var coinGive = extractCoinCombo(payerCoins, changeAmt);
+          if (coinGive.sum > 0) {
+            payerCoins = subtractWallet(payerCoins, coinGive.taken);
+            steps.push({
+              kind: "collect",
+              text: m.name + " → " + payer.name + " に " + formatYen(m.cash) + "（現金で渡す）",
+              sub: "各自負担 " + formatYen(mShare) + " に対する出し額"
+            });
+            steps.push({
+              kind: "refund",
+              text: payer.name + " → " + m.name + " に " + formatYen(coinGive.sum) + " 返金",
+              sub: "返金内訳：" + formatWalletShort(coinGive.taken) + (coinGive.sum < changeAmt ? "（残 " + formatYen(changeAmt - coinGive.sum) + " は別調整）" : "")
+            });
+            if (coinGive.sum < changeAmt) warnings++;
+            memberRows.push({
+              name: m.name,
+              share: mShare,
+              baseShare: shareInfo.baseShare,
+              tilt: Number(m.tilt) || 0,
+              remAdj: mAbs,
+              badgeText: "返金 " + formatYen(coinGive.sum) + " 受取",
+              badgeClass: "badge-change",
+              desc: formatYen(m.cash) + " 渡し、" + formatYen(coinGive.sum) + "（" + formatWalletShort(coinGive.taken) + "）を返金受取"
+            });
+            continue;
+          }
+        }
+
+        steps.push({
+          kind: "collect",
+          text: m.name + " → " + payer.name + " に " + formatYen(mShare) + "（" + payChannelText + "）",
+          sub: "各自負担 " + formatYen(mShare)
+        });
+        memberRows.push({
+          name: m.name,
+          share: mShare,
+          baseShare: shareInfo.baseShare,
+          tilt: Number(m.tilt) || 0,
+          remAdj: mAbs,
+          badgeText: "現金 " + formatYen(mShare),
+          badgeClass: "badge-ok",
+          desc: payer.name + " に " + formatYen(mShare) + " を現金で渡す"
+        });
+      }
+
+      if (rule === "pool" && diff !== 0) {
+        warnings++;
+        steps.push({
+          kind: "warn",
+          text: "端数差額 " + formatSignedYen(diff) + " は別で調整（お釣り・送金で精算）",
+          sub: "余りは別で調整を選択中"
+        });
+      }
+
+      var tabLabel = payer.name + "（" + payer.payMethod + "）";
+
+      return {
+        payerIdx: payerIdx,
+        payerName: payer.name,
+        payerMethod: payer.payMethod,
+        tabLabel: tabLabel,
+        payerShare: payerShare,
+        payerCollectTarget: payerCollectTarget,
+        absorbedDelta: absorbedDelta,
+        absorberName: absorberIdx >= 0 ? members[absorberIdx].name : "別で調整",
+        warnings: warnings,
+        stepCount: steps.length,
+        memberRows: memberRows,
+        steps: steps
+      };
+    }
+
+    function syncAliasBannerOnly() {
+      var aliases = findAliasMembers();
+      var alertEl = document.getElementById("aliasAlert");
+      if (!alertEl) return false;
+      if (aliases.length > 0) {
+        alertEl.textContent = "「" + aliases.join("、") + "」などの仮名が残っています。共有前に名前をご確認ください。";
+        alertEl.style.display = "block";
+        return true;
+      } else {
+        alertEl.textContent = "";
+        alertEl.style.display = "none";
+        return false;
+      }
+    }
+
+    function calculateAction() {
+      var errEl = document.getElementById("formError");
+      errEl.textContent = "";
+
+      var rawBill = document.getElementById("totalBillInput").value;
+      var totalBill = Number(rawBill);
+      if (String(rawBill || "").trim() === "" || isNaN(totalBill) || totalBill < 0) {
+        errEl.textContent = "合計金額（0円以上の数値）を入力してください。";
+        return;
+      }
+      totalBill = Math.floor(totalBill);
+
+      if (members.length < 1) {
+        errEl.textContent = "メンバーを1人以上追加してください（2人以上を推奨）。";
+        return;
+      }
+
+      var roundParts = String(document.getElementById("roundUnitSelect").value).split(":");
+      var unit = Number(roundParts[0]) || 1;
+      var dir = roundParts[1] || "floor";
+      var rule = document.getElementById("remainderRuleSelect").value;
+
+      var shareInfo = buildShares(totalBill, unit, dir);
+      lastShareInfo = shareInfo;
+      lastRule = rule;
+
+      var list = [];
+      for (var p = 0; p < members.length; p++) {
+        list.push(simulatePayerPattern(p, totalBill, shareInfo, rule));
+      }
+
+      list.sort(function (a, b) {
+        if (a.warnings !== b.warnings) return a.warnings - b.warnings;
+        if (a.stepCount !== b.stepCount) return a.stepCount - b.stepCount;
+        return a.payerIdx - b.payerIdx;
+      });
+
+      computedPatterns = list;
+      activePatternIdx = 0;
+
+      var dirText = dir === "ceil" ? "切り上げ" : "切り捨て";
+      document.getElementById("resTotalAndCount").textContent = formatYen(totalBill) + " / " + members.length + "人";
+      document.getElementById("resRoundRule").textContent = formatYen(unit) + "（" + dirText + "）";
+
+      renderPatternResult();
+      syncAliasBannerOnly();
+      document.getElementById("copyStatus").textContent = "";
+      document.getElementById("resultCard").style.display = "block";
+
+      // 計測フック：計算実行（入力金額などの個人・会計データは含めない）
+      trackEvent("calculate_run", {
+        member_count: members.length,
+        round_unit: unit,
+        round_dir: dir,
+        remainder_rule: rule,
+        coin_mode: coinMode ? "on" : "off"
+      });
+    }
+
+    function renderPatternResult() {
+      var cur = computedPatterns[activePatternIdx];
+      if (!cur) return;
+
+      var totalBill = Math.floor(Number(document.getElementById("totalBillInput").value || 0));
+      var handlingText = describeDiffHandling(lastShareInfo ? lastShareInfo.diff : 0, lastRule, cur.payerName);
+      document.getElementById("resRemainderHandling").textContent = handlingText;
+
+      var tabsEl = document.getElementById("patternTabs");
+      tabsEl.innerHTML = "";
+      for (var i = 0; i < computedPatterns.length; i++) {
+        (function (idx) {
+          var pat = computedPatterns[idx];
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pattern-tab" + (idx === activePatternIdx ? " active" : "");
+          btn.innerHTML = pat.tabLabel + (idx === 0 ? '<span class="rec-tag">おすすめ</span>' : "");
+          btn.onclick = function () {
+            activePatternIdx = idx;
+            document.getElementById("copyStatus").textContent = "";
+            renderPatternResult();
+          };
+          tabsEl.appendChild(btn);
+        })(i);
+      }
+
+      var bannerEl = document.getElementById("patternBanner");
+      var absNote = "";
+      if (cur.absorbedDelta !== 0) {
+        absNote = "／端数調整 " + formatSignedYen(cur.absorbedDelta) + " を「" + cur.absorberName + "」に反映";
+      }
+      bannerEl.innerHTML =
+        "<strong>" + (activePatternIdx === 0 ? "★ おすすめ：" : "") + cur.tabLabel + "でまとめて立替</strong><br />" +
+        cur.payerName + "さんの負担 " + formatYen(cur.payerShare) + " ／ 回収予定 " + formatYen(cur.payerCollectTarget) + absNote;
+
+      var detailEl = document.getElementById("detailList");
+      detailEl.innerHTML = "";
+      for (var r = 0; r < cur.memberRows.length; r++) {
+        var row = cur.memberRows[r];
+        var li = document.createElement("li");
+        li.className = "detail-item";
+
+        var t = document.createElement("div");
+        t.className = "detail-title";
+        t.textContent = row.name + "：" + formatYen(row.share);
+
+        var b = document.createElement("span");
+        b.className = "badge " + row.badgeClass;
+        b.textContent = row.badgeText;
+        t.appendChild(b);
+
+        var d = document.createElement("div");
+        d.textContent = row.desc;
+
+        var bd = document.createElement("div");
+        bd.className = "detail-breakdown";
+        bd.textContent =
+          "内訳：基本割り " + formatYen(row.baseShare) +
+          " / 傾斜 " + formatSignedYen(row.tilt) +
+          " / 端数調整 " + formatSignedYen(row.remAdj);
+
+        li.appendChild(t);
+        li.appendChild(d);
+        li.appendChild(bd);
+        detailEl.appendChild(li);
+      }
+
+      var stepEl = document.getElementById("stepList");
+      stepEl.innerHTML = "";
+      if (cur.steps.length === 0) {
+        var sEmpty = document.createElement("li");
+        sEmpty.className = "step-item";
+        sEmpty.textContent = "追加のやり取りはありません。";
+        stepEl.appendChild(sEmpty);
+      } else {
+        for (var s = 0; s < cur.steps.length; s++) {
+          var st = cur.steps[s];
+          var sli = document.createElement("li");
+          sli.className = "step-item" + (st.kind === "refund" ? " refund" : (st.kind === "warn" ? " warn" : ""));
+          sli.textContent = (s + 1) + ". " + st.text;
+
+          if (st.sub) {
+            var sub = document.createElement("div");
+            sub.className = "step-sub";
+            sub.textContent = st.sub;
+            sli.appendChild(sub);
+          }
+          stepEl.appendChild(sli);
+        }
+      }
+
+      var lines = [
+        "【宴会割り勘・精算メモ】",
+        "合計：" + formatYen(totalBill) + "（" + members.length + "人）",
+        "端数：" + handlingText,
+        "立替：" + cur.tabLabel + "（負担 " + formatYen(cur.payerShare) + "）",
+        ""
+      ];
+      for (var mIdx = 0; mIdx < cur.memberRows.length; mIdx++) {
+        var mr = cur.memberRows[mIdx];
+        lines.push("・" + mr.name + "：" + formatYen(mr.share) + "（" + mr.badgeText + "）");
+      }
+      if (cur.steps.length > 0) {
+        lines.push("", "＜精算手順＞");
+        for (var stIdx = 0; stIdx < cur.steps.length; stIdx++) {
+          lines.push("・" + cur.steps[stIdx].text);
+        }
+      }
+      lines.push("", "※試算結果のため、最終金額は各自ご確認ください。");
+      latestShareText = lines.join("\n");
+    }
+
+    function copyLineAction() {
+      if (!latestShareText) return;
+      var hasAlias = syncAliasBannerOnly();
+      var statusEl = document.getElementById("copyStatus");
+
+      var afterCopy = function () {
+        statusEl.textContent = hasAlias
+          ? "コピーしました（仮名が含まれているため、送信前に名前をご確認ください）。"
+          : "共有メモをコピーしました！";
+
+        // 計測フック：共有メモのコピー押下
+        trackEvent("share_copy", {
+          member_count: members.length,
+          has_alias: hasAlias ? "yes" : "no"
+        });
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(latestShareText).then(afterCopy).catch(function () {
+          fallbackCopy(latestShareText);
+          afterCopy();
+        });
+      } else {
+        fallbackCopy(latestShareText);
+        afterCopy();
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+  </script>
+</body>
+</html>
