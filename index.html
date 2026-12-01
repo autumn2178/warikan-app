@@ -3,7 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>宴会割り勘・立替精算シミュレータ</title>
+  <title>飲み会 割り勘・立替精算計算｜傾斜割り・端数・QR/現金混在も対応</title>
+  <meta name="description" content="飲み会や宴会の割り勘・立替精算をスマホで簡単計算。お酒多め・少なめなどの傾斜配分や100円単位の端数処理、現金・QR・クレカ混在時の精算手順、LINE共有メモ作成まで無料・登録不要で使えます。" />
+  <meta property="og:title" content="飲み会 割り勘・立替精算計算｜傾斜割り・端数・QR/現金混在も対応" />
+  <meta property="og:description" content="飲み会や宴会の割り勘・立替精算をスマホで簡単計算。お酒多め・少なめなどの傾斜配分や100円単位の端数処理、現金・QR・クレカ混在時の精算手順、LINE共有メモ作成まで無料・登録不要で使えます。" />
+  <meta property="og:type" content="website" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "無料で使えますか？アプリのインストールは必要ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "ブラウザ上でそのまま使えるため、アプリのインストールや会員登録は不要で無料でお使いいただけます。スマホやPCからアクセスしてすぐに精算計算とLINE共有メモの作成ができます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "傾斜（+500円や-500円など）を入れると合計金額はどうなりますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "飲み会の合計金額から全員の傾斜分の合計を差し引いた残りを人数で割り、各自の傾斜を足し引きする仕組みです。そのため、傾斜を設定しても全体の合計金額から大きくズレないよう計算されます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "100円単位などで丸めたときの「余り・不足」はどう処理されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "「余り・不足の処理」から、まとめて払う人（幹事）で調整するルールや、1人目（幹事）で調整するルール、余りを別で調整するルールを選べます。丸め方向（切り上げ・切り捨て）とあわせて、精算結果画面に処理内容が表示されます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "現金払いの人とPayPayなどのQR・クレカ払いの人が混ざっていても使えますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい、メンバーごとに支払い手段（現金 / QR / クレカ）を設定できるため、キャッシュレス混在の飲み会でも使えます。誰がまとめて立て替えるかのパターン別に、支払いや送金・返金の目安を確認できます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "入力した金額やメンバー名のデータは外部サーバーに保存されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "計算処理はすべてお使いのブラウザ内で行われ、入力した合計金額やメンバー名を外部サーバーに送信・保存する仕組みではありません。ページを更新したり閉じたりすると入力内容はリセットされます。"
+        }
+      }
+    ]
+  }
+  </script>
   <!-- 必要に応じてここにGA4等の計測タグを追加してください -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-7EZQ783X26"></script>
   <script>
@@ -605,6 +657,50 @@
       font-weight: 600;
     }
 
+    .seo-guide {
+      font-size: 0.82rem;
+      color: #374151;
+      line-height: 1.55;
+    }
+
+    .seo-guide p {
+      margin: 0 0 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .seo-guide ul {
+      margin: 4px 0 10px 18px;
+      padding: 0;
+    }
+
+    .seo-guide li {
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+    }
+
+    .faq-item {
+      border-top: 1px solid var(--border);
+      padding: 8px 0;
+    }
+
+    .faq-item:first-of-type {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .faq-q {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .faq-a {
+      color: #374151;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
     .terms-card {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -669,7 +765,7 @@
 </head>
 <body>
   <div class="container">
-    <h1>宴会割り勘・立替精算シミュレータ</h1>
+    <h1>飲み会 割り勘・立替精算ツール</h1>
 
     <div class="notice-top">
       ※本シミュレータは精算案を試算する補助ツールです。実際の金額・お釣り・送金内容の最終確認は利用者ご自身で行ってください。
@@ -830,6 +926,51 @@
       <button type="button" class="btn-copy" onclick="copyLineAction()">共有メモをコピー</button>
       <div id="copyStatus" class="copy-status"></div>
     </div>
+
+    <!-- 解説・使い方・FAQセクション -->
+    <section class="card seo-guide" aria-label="使い方とよくある質問">
+      <h2>飲み会・宴会の割り勘と立替精算をスムーズに</h2>
+      <p>
+        会計時の端数調整や、お酒をたくさん飲んだ人・早めに帰った人との金額差、現金とQRコード・クレジットカードが混ざった精算をブラウザ上で素早く試算できるツールです。
+      </p>
+
+      <h3>使えるシーンの例</h3>
+      <ul>
+        <li><strong>幹事の立替回収：</strong>誰がまとめて立て替えるとやり取りがシンプルになるかパターン別に比較し、回収や返金の目安を確認できます。</li>
+        <li><strong>傾斜割り：</strong>お酒多め・少なめや途中参加・早退などに合わせて、+500円や-500円などの傾斜を反映できます。</li>
+        <li><strong>現金・QR・クレカ混在：</strong>現金払いとキャッシュレス払いが混ざったグループでも、支払い手段に応じた精算手順を整理できます。</li>
+        <li><strong>LINEグループへの精算メモ共有：</strong>計算結果をそのままコピーして、LINEやチャットに貼り付けて共有できます。</li>
+      </ul>
+
+      <h3>使い方（3ステップ）</h3>
+      <ol style="margin: 4px 0 10px 18px; padding: 0;">
+        <li style="margin-bottom: 4px;"><strong>① 合計金額と丸め・端数ルールを入力：</strong>合計金額を入力し、必要に応じて丸め単位や余り・不足の処理ルールを設定します。</li>
+        <li style="margin-bottom: 4px;"><strong>② メンバー追加（名前・支払い手段・傾斜）：</strong>参加者ごとに名前や支払い手段、傾斜を設定して追加します。</li>
+        <li style="margin-bottom: 4px;"><strong>③ 計算してLINE用にコピー：</strong>「精算を計算する」を押して結果を確認し、「共有メモをコピー」からLINEなどに貼り付けて共有します。</li>
+      </ol>
+
+      <h3>よくある質問（FAQ）</h3>
+      <div class="faq-item">
+        <p class="faq-q">Q1. 無料で使えますか？アプリのインストールは必要ですか？</p>
+        <p class="faq-a">A. ブラウザ上でそのまま使えるため、アプリのインストールや会員登録は不要で無料でお使いいただけます。スマホやPCからアクセスしてすぐに精算計算とLINE共有メモの作成ができます。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">Q2. 傾斜（+500円や-500円など）を入れると合計金額はどうなりますか？</p>
+        <p class="faq-a">A. 飲み会の合計金額から全員の傾斜分の合計を差し引いた残りを人数で割り、各自の傾斜を足し引きする仕組みです。そのため、傾斜を設定しても全体の合計金額から大きくズレないよう計算されます。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">Q3. 100円単位などで丸めたときの「余り・不足」はどう処理されますか？</p>
+        <p class="faq-a">A. 「余り・不足の処理」から、まとめて払う人（幹事）で調整するルールや、1人目（幹事）で調整するルール、余りを別で調整するルールを選べます。丸め方向（切り上げ・切り捨て）とあわせて、精算結果画面に処理内容が表示されます。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">Q4. 現金払いの人とPayPayなどのQR・クレカ払いの人が混ざっていても使えますか？</p>
+        <p class="faq-a">A. はい、メンバーごとに支払い手段（現金 / QR / クレカ）を設定できるため、キャッシュレス混在の飲み会でも使えます。誰がまとめて立て替えるかのパターン別に、支払いや送金・返金の目安を確認できます。</p>
+      </div>
+      <div class="faq-item">
+        <p class="faq-q">Q5. 入力した金額やメンバー名のデータは外部サーバーに保存されますか？</p>
+        <p class="faq-a">A. 計算処理はすべてお使いのブラウザ内で行われ、入力した合計金額やメンバー名を外部サーバーに送信・保存する仕組みではありません。ページを更新したり閉じたりすると入力内容はリセットされます。</p>
+      </div>
+    </section>
 
     <!-- 利用規約・免責事項 -->
     <div class="terms-card">
